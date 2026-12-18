@@ -1,0 +1,17 @@
+{
+  "name": "JD - Gestor Hogar",
+  "short_name": "Gestor Hogar",
+  "description": "Contabilidad doméstica, facturas, nóminas y renta (la versión para iPad y iPhone).",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EEF2F7",
+  "theme_color": "#15335C",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
