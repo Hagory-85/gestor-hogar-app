@@ -140,6 +140,7 @@ async function cargar(bytes, nombre, huellaBase, sucio, cambiado) {
     }
     C.prepararBase(db);
     C.crearFilasCuenta(db);
+    window.Docs.prepararDocs(db);
     if (E.db) E.db.close();
     E.db = db;
     E.nombre = nombre;
@@ -149,11 +150,13 @@ async function cargar(bytes, nombre, huellaBase, sucio, cambiado) {
     E.deshacer = [];
     E.rehacer = [];
     E.datos = new C.Datos(C.tablas(db), (sql, p) => db.run(sql, p));
+    E.docs = window.Docs.leerDocs(db);
+    E.dg = null;
     const anios = E.datos.anios();
     if (!anios.includes(E.anio)) E.anio = anios[anios.length - 1];
     $("#inicio").classList.add("oculto");
     $("#pestanas").classList.remove("oculto");
-    mostrar(E.vista);
+    mostrar(E.opc.vista || E.vista);
     barra();
     if (E.datos.vacia()) {
       aviso("Esta base de datos aún no tiene contabilidad: impórtala en el PC (Datos → Importar la Excel).", 6000);
@@ -240,6 +243,8 @@ function deshacer(rehacer = false) {
   const paso = pila.pop();
   if (!paso) return;
   for (const x of paso.cambios) E.datos.poner(x.c, x.a, x.m, rehacer ? x.despues : x.antes, false);
+  for (const x of (rehacer ? paso.filas : (paso.filas || []).slice().reverse()) || []) ponerFila(x.tabla, x.id, rehacer ? x.despues : x.antes);
+  if (paso.filas && paso.filas.some((x) => x.tabla === "diagramas")) E.dg = null;
   E.datos.recalcular();
   (rehacer ? E.deshacer : E.rehacer).push(paso);
   E.sucio = true;
@@ -261,18 +266,22 @@ function barra() {
 }
 
 // ============================================================================================ vistas
+const VISTAS = ["anio", "mes", "facturas", "nominas", "renta", "est"];
+
 function mostrar(vista) {
+  if (!VISTAS.includes(vista)) vista = "anio";
   E.vista = vista;
+  E.opc.vista = vista;
+  guardarOpc();
   for (const b of document.querySelectorAll("#pestanas button[data-vista]")) b.classList.toggle("activa", b.dataset.vista === vista);
-  $("#v-anio").classList.toggle("oculto", vista !== "anio");
-  $("#v-mes").classList.toggle("oculto", vista !== "mes");
+  for (const v of VISTAS) $(`#v-${v}`).classList.toggle("oculto", v !== vista);
+  $("#vista").scrollTop = 0;
   pintar();
 }
 
 function pintar() {
   if (!E.datos) return;
-  if (E.vista === "anio") pintarAnio();
-  else pintarMes();
+  ({ anio: pintarAnio, mes: pintarMes, facturas: pintarFacturas, nominas: pintarNominas, renta: pintarRenta, est: pintarEst })[E.vista]();
 }
 
 const fmt = (v) => C.importeTxt(v);
@@ -629,8 +638,7 @@ async function menu() {
     copiaLocal(true);
     $("#inicio").classList.remove("oculto");
     $("#pestanas").classList.add("oculto");
-    $("#v-anio").classList.add("oculto");
-    $("#v-mes").classList.add("oculto");
+    for (const v of VISTAS) $(`#v-${v}`).classList.add("oculto");
     $("#b-seguir").classList.remove("oculto");
   }
 }
@@ -647,10 +655,8 @@ function eventos() {
   $("#b-deshacer").onclick = () => deshacer(false);
   $("#b-rehacer").onclick = () => deshacer(true);
   $("#b-menu").onclick = menu;
-  for (const b of document.querySelectorAll("#pestanas button")) {
-    b.onclick = () => (b.dataset.vista ? mostrar(b.dataset.vista) :
-      aviso(`${b.dataset.pronto}: llegará en la siguiente versión de la app. De momento, en el PC.`, 3500));
-  }
+  for (const b of document.querySelectorAll("#pestanas button")) b.onclick = () => mostrar(b.dataset.vista);
+  eventosVistas();
   $("#vista").addEventListener("click", (e) => {
     const t = e.target.closest("[data-a],[data-mm],[data-opc],[data-filtro],[data-cat],[data-marca],td.v,button.imp");
     if (!t || !E.datos) return;
@@ -710,7 +716,7 @@ function eventos() {
   for (const b of document.querySelectorAll("#e-estado button")) b.onclick = () => { ED.estado = b.dataset.e; pintarEstado(); probar(); };
 
   document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !$("#editor").open) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !document.querySelector("dialog[open]")) {
       e.preventDefault();
       deshacer(e.shiftKey);
     }
@@ -750,4 +756,4 @@ async function arrancar() {
   }
   sqljs().catch(() => {});  // que se vaya cargando
 }
-arrancar();
+window.addEventListener("DOMContentLoaded", arrancar);  // cuando ya están cargados todos los archivos

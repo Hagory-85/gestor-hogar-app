@@ -56,7 +56,6 @@ button { font: inherit; color: inherit; }
 #pestanas button { border: 0; background: none; padding: 7px 14px; border-radius: 9px; color: var(--texto2);
   font-weight: 600; white-space: nowrap; cursor: pointer; }
 #pestanas button.activa { background: var(--cab); color: var(--azul-osc); }
-#pestanas button.pronto { opacity: .45; font-weight: 400; }
 
 main { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding-bottom: var(--sib); }
 
@@ -172,6 +171,84 @@ select.txt { font-size: 14px; padding: 8px; }
 .refs select { flex: 1; min-width: 0; }
 .info { font-size: 13px; color: var(--texto2); background: var(--fondo); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
 
+/* ---- facturas, nóminas, renta */
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.bola { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.linea.toca { cursor: pointer; }
+.linea.toca:active, .grupo.toca:active { background: var(--sel); }
+.linea .n b { font-weight: 600; }
+.linea .n .tipo { display: inline; color: var(--texto2); font-size: 12px; margin-left: 4px; }
+.linea .der { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-variant-numeric: tabular-nums; }
+.etq { border: 1px solid var(--borde); background: var(--panel); color: var(--texto2); border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.etq.roja { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.etq.verde { background: var(--verde); border-color: var(--verde); color: #fff; }
+.buscar { border: 1px solid var(--borde); background: var(--panel); color: var(--texto); border-radius: 20px; padding: 6px 12px; font: inherit; font-size: 14px; min-width: 150px; }
+select.chip, input.chip { font: inherit; font-size: 13px; color: var(--texto); }
+.boton.peque { padding: 7px 13px; font-size: 14px; border-radius: 10px; }
+details.avisos { margin: 0 12px 10px; background: #FFF4D6; color: #6B4B00; border-radius: 12px; padding: 8px 14px; font-size: 13px; }
+@media (prefers-color-scheme: dark) { details.avisos { background: #3A3018; color: #F5D38A; } }
+details.avisos summary { cursor: pointer; font-weight: 600; }
+details.avisos div { padding: 3px 0 0 14px; }
+.grupo.renta { cursor: pointer; }
+.rcab { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 4px; flex-wrap: wrap; }
+.rcab b { font-size: 22px; }
+.rdatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; padding: 6px 14px 4px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.rdatos small { display: block; color: var(--texto2); font-weight: 400; font-size: 12px; }
+.rpie { padding: 4px 14px 12px; color: var(--texto2); font-size: 12px; }
+dialog.grande { width: min(860px, 96vw); max-height: 92vh; flex-direction: column; }
+dialog.grande[open] { display: flex; }
+.desliza { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#f-cuerpo { flex: 1; min-height: 0; }
+.rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.rejilla .ancho2 { grid-column: 1 / -1; }
+.interruptor { display: flex; align-items: center; gap: 10px; padding: 12px 0 2px; font-size: 15px; cursor: pointer; }
+.interruptor input { width: 22px; height: 22px; accent-color: var(--azul); }
+h4.sub { margin: 16px 0 6px; font-size: 13px; color: var(--azul-osc); }
+table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.mini td { padding: 4px 6px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+table.mini td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.mini small { color: var(--texto2); }
+.error { color: var(--rojo); font-size: 13px; align-self: center; }
+@media (max-width: 600px) { .rejilla { grid-template-columns: 1fr; } }
+
+/* ---- estadísticas */
+.carrusel { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+.carrusel .chip { white-space: nowrap; }
+.panel-diag { position: relative; margin: 0 12px 12px; background: var(--panel); border-radius: 12px; box-shadow: var(--sombra); padding: 10px 12px; }
+.cab-diag { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.cab-diag b { font-size: 17px; color: var(--azul-osc); }
+.cab-diag small { display: block; color: var(--texto2); font-size: 12px; }
+.cab-diag small.sin { display: inline; color: var(--naranja); }
+.cab-diag .acc { display: flex; gap: 6px; }
+svg.diag text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+svg.diag .lg { font-size: 12px; fill: var(--texto); }
+svg.diag .b { font-weight: 700; }
+svg.diag .ej { font-size: 11px; fill: var(--texto2); }
+svg.diag .vl { font-size: 10px; fill: var(--texto); }
+svg.diag .rj { stroke: var(--borde); stroke-dasharray: 2 3; }
+svg.diag .cero { stroke: var(--texto2); }
+svg.diag .t2 { font-size: 13px; fill: var(--texto2); }
+svg.diag .tt { font-size: 15px; font-weight: 700; fill: var(--texto); }
+svg.diag .pz { font-size: 11px; font-weight: 700; fill: #fff; }
+svg.diag [data-tt] { cursor: pointer; }
+.tip { position: absolute; background: #1B2430; color: #fff; padding: 7px 11px; border-radius: 9px; font-size: 13px; white-space: pre-line; pointer-events: none; z-index: 5; max-width: 240px; }
+.tabla-n { max-height: none; }
+.tabla-n th { white-space: nowrap; }
+.cfg { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+.cfg-izq, .cfg-der { display: flex; flex-direction: column; min-height: 0; }
+#c-catalogo { flex: 1; margin-top: 8px; max-height: 52vh; border: 1px solid var(--borde); border-radius: 10px; padding: 4px 8px; }
+#c-catalogo summary { font-weight: 600; padding: 8px 2px; cursor: pointer; color: var(--azul-osc); }
+#c-catalogo label.op { display: flex; gap: 10px; align-items: center; padding: 7px 4px 7px 14px; font-size: 14px; border-top: 1px solid var(--borde); }
+#c-catalogo input { width: 20px; height: 20px; accent-color: var(--azul); flex: none; }
+#c-elegidos { border: 1px solid var(--borde); border-radius: 10px; max-height: 44vh; overflow-y: auto; }
+#c-elegidos .el { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--borde); font-size: 14px; }
+#c-elegidos .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.mini { border: 1px solid var(--borde); background: var(--fondo); border-radius: 7px; padding: 4px 7px; font-size: 12px; cursor: pointer; color: var(--texto); }
+button.mini.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+button.mini:disabled { opacity: .3; }
+#c-auto { display: block; margin-top: 4px; }
+@media (max-width: 700px) { .cfg { grid-template-columns: 1fr; } #c-catalogo { max-height: 34vh; } #c-elegidos { max-height: 26vh; } }
+
 #aviso { position: fixed; left: 50%; bottom: calc(var(--sib) + 18px); transform: translateX(-50%); background: #1B2430;
   color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 14px; box-shadow: var(--sombra); z-index: 50;
   max-width: 92vw; opacity: 0; transition: opacity .25s; pointer-events: none; }
@@ -202,10 +279,10 @@ select.txt { font-size: 14px; padding: 8px; }
 <nav id="pestanas" class="oculto">
   <button data-vista="anio" class="activa">Año</button>
   <button data-vista="mes">Mes · marcar lo cargado</button>
-  <button class="pronto" data-pronto="Facturas">Facturas</button>
-  <button class="pronto" data-pronto="Nóminas">Nóminas</button>
-  <button class="pronto" data-pronto="Renta">Renta</button>
-  <button class="pronto" data-pronto="Estadísticas">Estadísticas</button>
+  <button data-vista="facturas">Facturas</button>
+  <button data-vista="nominas">Nóminas</button>
+  <button data-vista="renta">Renta</button>
+  <button data-vista="est">Estadísticas</button>
 </nav>
 <main id="vista">
   <section id="inicio">
@@ -226,6 +303,10 @@ select.txt { font-size: 14px; padding: 8px; }
   </section>
   <section id="v-anio" class="oculto"></section>
   <section id="v-mes" class="oculto"></section>
+  <section id="v-facturas" class="oculto"></section>
+  <section id="v-nominas" class="oculto"></section>
+  <section id="v-renta" class="oculto"></section>
+  <section id="v-est" class="oculto"></section>
 </main>
 <input type="file" id="f-abrir" class="oculto">
 
@@ -261,6 +342,34 @@ select.txt { font-size: 14px; padding: 8px; }
   </div>
 </dialog>
 
+<dialog id="ficha" class="grande">
+  <div class="dcab"><b id="f-titulo"></b><small id="f-sub"></small></div>
+  <div class="dcuerpo desliza" id="f-cuerpo"></div>
+  <div class="dpie">
+    <button class="boton peligro" id="f-borrar" type="button">Borrar</button>
+    <span class="error" id="f-error"></span><span class="espacio"></span>
+    <button class="boton" id="f-cancelar" type="button">Cancelar</button>
+    <button class="boton prim" id="f-guardar" type="button">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="configurador" class="grande">
+  <div class="dcab"><b>Configurar el diagrama</b>
+    <input class="txt" id="c-nombre" placeholder="Nombre (si lo dejas vacío, se pone solo)" style="margin-top:8px">
+    <small id="c-auto"></small></div>
+  <div class="dcuerpo cfg">
+    <div class="cfg-izq"><label class="campo">1 · Qué datos quieres ver (puedes mezclar)</label>
+      <input class="txt" id="c-buscar" type="search" placeholder="Buscar…"><div id="c-catalogo" class="desliza"></div></div>
+    <div class="cfg-der"><label class="campo">2 · Lo que has elegido (orden, columna o línea)</label><div id="c-elegidos"></div>
+      <p class="info">El tipo de diagrama, cómo agrupar y el periodo se cambian luego arriba del diagrama.</p></div>
+  </div>
+  <div class="dpie">
+    <button class="boton" id="c-cancelar" type="button">Cancelar</button><span class="espacio"></span>
+    <button class="boton" id="c-ver" type="button">Ver sin guardar</button>
+    <button class="boton prim" id="c-guardar" type="button">Guardar en «Mis diagramas»</button>
+  </div>
+</dialog>
+
 <dialog id="pregunta">
   <div class="dcab"><b id="p-titulo"></b></div>
   <div class="dcuerpo" id="p-texto"></div>
@@ -270,6 +379,8 @@ select.txt { font-size: 14px; padding: 8px; }
 <div id="aviso"></div>
 <div id="cargando" class="oculto">Cargando…</div>
 <script src="conta.js"></script>
+<script src="docs.js"></script>
 <script src="app.js"></script>
+<script src="vistas.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ Es una «app web»: se instala desde Safari en la pantalla de inicio, se abre a 
 funciona sin internet. Trabaja con **tu misma base de datos (`facturas.db`)** guardada en iCloud Drive. Al abrirla,
 el iPad lee el archivo entero y trabaja con él sin enviarlo a ningún servidor. Al guardar, vuelve a iCloud.
 
-## Qué hace esta primera versión
+## Qué hace
 
 - **Abrir** `facturas.db` desde iCloud Drive (o desde cualquier sitio de la app Archivos).
 - **Año**: la tabla del año completo, como en el PC y en el mismo orden que la Excel. Tiene las filas de cuenta
@@ -15,17 +15,42 @@ el iPad lee el archivo entero y trabaja con él sin enviarlo a ningún servidor.
     resultado se ve antes de guardar, y el desplegable «Añadir una referencia…» te escribe los nombres.
   - En la misma ventana: **Cargado / Previsto** y la **nota**.
   - **Mantén pulsada** una casilla para pasarla de cargado a previsto o al revés.
-  - En las filas de cuenta puedes cambiar un mes a mano o devolverlo a su fórmula de siempre.
-- **Mes · marcar lo cargado**: lo de cada mes, con un botón redondo para marcar lo que ya te han cargado (✓) o
-  dejarlo como previsto (○). Arriba ves lo que falta por cargar e ingresar, la Cuenta ok plus y el TOTAL de ese
-  mes. Se puede filtrar por «Falta por cargar» o «Cargado».
-- **Deshacer y rehacer** (↶ ↷; con teclado, ⌘Z y ⇧⌘Z).
+- **Mes · marcar lo cargado**: lo de cada mes, con un botón redondo para marcar lo que ya te han cargado (✓).
+  Arriba ves lo que falta por cargar e ingresar, la Cuenta ok plus y el TOTAL de ese mes.
+- **Facturas**: todas, agrupadas por mes, con filtros por año, por tipo de suministro y «Sin pagar», y un
+  buscador. Arriba ves el total pagado, el gasto al mes de media y lo que está sin pagar. Avisa de los
+  **periodos sin factura**. El botón rojo «Sin pagar» marca la factura como pagada.
+  - **Toca una factura** para ver o cambiar todos sus datos y su desglose. Con «+ Nueva factura» añades una a
+    mano.
+  - Los PDF se quedan en el PC: el iPad muestra dónde está cada uno.
+- **Nóminas**: por años, con el neto, el bruto, el IRPF (y el % sobre el bruto) y la Seguridad Social. Avisa de
+  los **meses en los que falta una nómina**. Al tocar una nómina ves y cambias sus datos, con los conceptos de
+  la nómina.
+- **Renta**: una tarjeta por declaración, con el resultado (a devolver o a ingresar), la cuota líquida, las
+  retenciones y el tipo efectivo. Un botón marca la devolución como cobrada (o el pago como hecho). Al tocarla
+  ves y cambias todos sus datos, con las casillas y los pagadores.
+- **Estadísticas**: **tus diagramas guardados en el PC** (los de «Mis diagramas»), con los mismos números que en
+  el programa. Arriba de cada diagrama cambias el tipo (columnas, apiladas, barras, líneas, áreas, quesito,
+  rosco), cómo agrupar (meses, trimestres, años, meses comparando años, solo el total), el periodo, «Media al
+  mes», «Acumulado», «Contar lo previsto», «Facturas por días» y «Ver importes».
+  - **Toca una columna o un trozo** para ver su valor. Debajo están los números.
+  - **Configurar**: marca qué datos ver, mezclando contabilidad, facturas, nóminas y renta. Ordénalos y elige si
+    cada uno va en **columna o en línea**.
+  - **Guardar**, guardar como uno nuevo, cambiar el nombre o borrar. Se guarda en la misma base de datos, así
+    que lo verás también en el PC.
+- **Deshacer y rehacer** de todo (↶ ↷; con teclado, ⌘Z y ⇧⌘Z).
 - **Guardar** (o ⌘S con teclado). Ver más abajo.
 - **Copia en el iPad**: cada cambio queda guardado en el propio iPad. Si cierras la app sin guardar en iCloud, al
   volver sigues donde lo dejaste, y el botón **Guardar** sale en amarillo («● Guardar») para recordártelo.
 
-Facturas, Nóminas, Renta y Estadísticas salen en gris: llegarán en la siguiente versión. Los cálculos son los
-mismos que en el programa del PC (están comprobados uno a uno contra él).
+Los cálculos son los mismos que en el programa del PC (comprobados uno a uno contra él).
+
+## Actualizar la app (cuando hay una versión nueva)
+
+En GitHub, entra en tu repositorio → *Add file → Upload files* → arrastra **todos** los archivos de la versión
+nueva → *Commit changes*. Sustituye los que tienen el mismo nombre y añade los nuevos. Al minuto o dos, abre la
+app en el iPad con internet: se pone al día sola. Si ves la versión anterior, ciérrala del todo y ábrela otra
+vez.
 
 ## 1. Poner la base de datos en iCloud Drive (una vez, en el PC)
 
@@ -46,7 +71,8 @@ iPad ni de tu iCloud.
 1. En github.com, *New repository* → nombre `gestor-hogar-app` → **Public** → *Create*. (GitHub Pages gratis
    necesita que el repositorio sea público.)
 2. *Add file → Upload files* → arrastra **todos los archivos de esta carpeta** (`index.html`, `app.js`,
-   `conta.js`, `sw.js`, `manifest.webmanifest` y los tres `icono-….png`) → *Commit changes*.
+   `conta.js`, `docs.js`, `vistas.js`, `sw.js`, `manifest.webmanifest` y los tres `icono-….png`) → *Commit
+   changes*.
 3. *Settings → Pages* → *Build and deployment*: *Deploy from a branch*, rama `main`, carpeta `/ (root)` → *Save*.
 4. Al minuto o dos, tu app está en `https://TU-USUARIO.github.io/gestor-hogar-app/`.
 
@@ -95,5 +121,7 @@ La app usa primero `lib/` y, si no está, cdnjs.
 | `index.html` | La app: pantallas y aspecto (claro u oscuro, según el iPad) |
 | `app.js` | Abrir y guardar, la copia en el iPad, Año, Mes, el editor de casillas, deshacer |
 | `conta.js` | Los cálculos de la contabilidad (fórmulas, filas de cuenta, resumen del año): los mismos que el PC |
+| `docs.js` | Facturas, nóminas y renta (campos, huecos) y el cálculo de las estadísticas: los mismos que el PC |
+| `vistas.js` | Las pantallas de Facturas, Nóminas, Renta y Estadísticas (fichas, diagramas, configurador) |
 | `sw.js` | Para que funcione sin internet |
 | `manifest.webmanifest`, `icono-*.png` | Nombre e icono en la pantalla de inicio |

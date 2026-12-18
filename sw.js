@@ -1,6 +1,6 @@
 /* JD - Gestor Hogar: para que la app se abra sin internet (guarda la app y SQLite en el iPad). */
-const VERSION = "gestor-hogar-1";
-const APP = ["./", "index.html", "app.js", "conta.js", "manifest.webmanifest", "icono-180.png", "icono-192.png",
+const VERSION = "gestor-hogar-2";
+const APP = ["./", "index.html", "app.js", "conta.js", "docs.js", "vistas.js", "manifest.webmanifest", "icono-180.png", "icono-192.png",
   "icono-512.png"];
 const SQLJS = ["https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.js",
   "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.wasm"];
