@@ -1,4 +1,4 @@
-# JD - Gestor Hogar para iPad y iPhone
+# Gestor Hogar para iPad y iPhone
 
 Es una «app web»: se instala desde Safari en la pantalla de inicio, se abre a pantalla completa con su icono y
 funciona sin internet. Trabaja con **tu misma base de datos (`facturas.db`)** guardada en iCloud Drive. Al abrirla,
@@ -9,7 +9,7 @@ el iPad lee el archivo entero y trabaja con él sin enviarlo a ningún servidor.
 - **Abrir** `facturas.db` desde iCloud Drive (o desde cualquier sitio de la app Archivos).
 - **Año**: la tabla del año completo, como en el PC y en el mismo orden que la Excel. Tiene las filas de cuenta
   (SALDO INICIAL, TOTAL, Cuenta ok plus, plan de ahorro…), un mapa de calor, categorías que se pliegan al
-  tocarlas, «Contar lo previsto» y «Lo cargado en rojo».
+  tocarlas, «Contar lo previsto», «Lo cargado en rojo» y «Totales: restar lo cargado» (los totales y subtotales enseñan solo lo que falta por cargar, y bajan cada vez que marcas algo como cargado).
   - **Toca una casilla** para cambiarla. Admite un importe, una operación (`12,5 + 3`) o una **fórmula con
     nombres** (`=[Tarjeta David] + [Tarjeta Andrea]`, `=SUMA([Luz|ene:jun])`…), igual que en el PC. El
     resultado se ve antes de guardar, y el desplegable «Añadir una referencia…» te escribe los nombres.
@@ -56,7 +56,7 @@ vez.
 
 1. Instala **iCloud para Windows** (Microsoft Store) y activa iCloud Drive. Aparece la carpeta **iCloud Drive**
    en el Explorador de archivos.
-2. Cierra *JD - Gestor Hogar*. Crea dentro de iCloud Drive una carpeta, por ejemplo `Gestor Hogar`, y **mueve
+2. Cierra *Gestor Hogar*. Crea dentro de iCloud Drive una carpeta, por ejemplo `Gestor Hogar`, y **mueve
    ahí `facturas.db` junto con la carpeta `pdfs`** (los PDF de las facturas, nóminas y renta van siempre al lado
    de la base de datos).
 3. Abre el programa → *Datos → Abrir o crear base de datos* → elige `iCloud Drive\Gestor Hogar\facturas.db`. El

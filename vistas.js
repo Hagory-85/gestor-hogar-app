@@ -1,4 +1,4 @@
-/* JD - Gestor Hogar para iPad/iPhone — pantallas de Facturas, Nóminas, Renta y Estadísticas.
+/* Gestor Hogar para iPad/iPhone — pantallas de Facturas, Nóminas, Renta y Estadísticas.
  * Usa lo de app.js (E, $, esc, aviso, preguntar, cambiarFilas…) y docs.js (Docs). */
 "use strict";
 const D = window.Docs;

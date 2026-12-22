@@ -1,4 +1,4 @@
-/* JD - Gestor Hogar para iPad/iPhone — pantallas.
+/* Gestor Hogar para iPad/iPhone — pantallas.
  * Abre facturas.db (sql.js, SQLite en el navegador), la deja guardada en el propio iPad (IndexedDB) para seguir
  * otro día, y al «Guardar» la entrega con el menú de compartir para dejarla en iCloud Drive. */
 "use strict";
@@ -13,7 +13,7 @@ const hoy = new Date();
 const E = {  // estado de la app
   SQL: null, db: null, datos: null, nombre: "facturas.db", huellaBase: null, sucio: false, cambiado: null,
   vista: "anio", anio: hoy.getFullYear(), mes: hoy.getMonth() + 1, deshacer: [], rehacer: [],
-  opc: Object.assign({ previsto: true, rojo: false, calor: true, plegadas: [], filtro: "todo" },
+  opc: Object.assign({ previsto: true, restar: true, rojo: false, calor: true, plegadas: [], filtro: "todo" },
     JSON.parse(localStorage.getItem("opc") || "{}")),
 };
 const guardarOpc = () => localStorage.setItem("opc", JSON.stringify(E.opc));
@@ -140,6 +140,7 @@ async function cargar(bytes, nombre, huellaBase, sucio, cambiado) {
     }
     C.prepararBase(db);
     C.crearFilasCuenta(db);
+    C.actualizarFilasCuenta(db);
     window.Docs.prepararDocs(db);
     if (E.db) E.db.close();
     E.db = db;
@@ -331,12 +332,13 @@ function filasAnio(r) {
       if (tipo === "ahorro") filas.push(...cuenta("tras_ahorro"));
       continue;
     }
-    const vt = r.tipo[tipo];
-    filas.push({ t: "tipo", nombre: nombreTipo.toUpperCase(), vals: vt.map((v) => v || null), total: vt.reduce((x, y) => x + y, 0), clase: tipo });
+    const vt = E.opc.restar ? r.previsto[tipo] : r.tipo[tipo];
+    const nombreFila = nombreTipo.toUpperCase() + (E.opc.restar ? (tipo === "ingreso" ? " · falta por ingresar" : " · falta por cargar") : "");
+    filas.push({ t: "tipo", nombre: nombreFila, vals: vt.map((v) => v || null), total: vt.reduce((x, y) => x + y, 0), clase: tipo });
     for (const cat of cats) {
       const cons = r.conceptos.filter((c) => c.categoria_id === cat.id &&
         (c.activo || r.porConcepto.has(c.id) || [...Array(12).keys()].some((m) => r.celdas.has(`${c.id}|${m + 1}`))));
-      const sub = r.porCategoria.get(cat.id) || new Array(12).fill(0);
+      const sub = (E.opc.restar ? r.previstoCat : r.porCategoria).get(cat.id) || new Array(12).fill(0);
       const plegada = plegadas.has(cat.id);
       filas.push({ t: "cat", cat, vals: sub.map((v) => v || null), total: sub.reduce((x, y) => x + y, 0), plegada, n: cons.length });
       if (plegada) continue;
@@ -359,6 +361,7 @@ function pintarAnio() {
   const filas = filasAnio(r);
   let h = `<div class="herr">${selectorAnio()}
     <button class="chip ${E.opc.previsto ? "on" : ""}" data-opc="previsto">Contar lo previsto</button>
+    <button class="chip ${E.opc.restar ? "on" : ""}" data-opc="restar">Totales: restar lo cargado</button>
     <button class="chip ${E.opc.calor ? "on" : ""}" data-opc="calor">Mapa de calor</button>
     <button class="chip ${E.opc.rojo ? "on" : ""}" data-opc="rojo">Lo cargado en rojo</button>
     <span class="espacio"></span><small style="color:var(--texto2)">Toca una casilla para cambiarla</small></div>`;
@@ -518,7 +521,7 @@ function pintarEstado() {
 function llenarReferencias() {
   const s = $("#e-ref");
   let h = `<option value="">Añadir una referencia…</option><optgroup label="Totales">`;
-  for (const t of ["Ingresos", "Gastos", "Ahorro", "Falta por cargar", "Falta por ingresar"]) h += `<option value="total:${t}">${t}</option>`;
+  for (const t of ["Ingresos", "Gastos", "Ahorro", "Gastos por cargar", "Ahorro por cargar", "Falta por cargar", "Falta por ingresar", "Ingresos cargados", "Gastos cargados", "Ahorro cargado"]) h += `<option value="total:${t}">${t}</option>`;
   h += `</optgroup>`;
   for (const cat of E.datos.categorias()) {
     h += `<optgroup label="${esc(cat.nombre)}">`;
@@ -623,7 +626,7 @@ function cambiarAnio(paso) {
 }
 
 async function menu() {
-  const r = await preguntar("JD - Gestor Hogar", `<p style="color:var(--texto2)">${E.db ? esc(E.nombre) + (E.sucio ? " · <b>tiene cambios sin guardar en iCloud</b>" : " · guardado") : "Sin base de datos"}</p>`,
+  const r = await preguntar("Gestor Hogar", `<p style="color:var(--texto2)">${E.db ? esc(E.nombre) + (E.sucio ? " · <b>tiene cambios sin guardar en iCloud</b>" : " · guardado") : "Sin base de datos"}</p>`,
     [{ texto: "Abrir otra / volver a abrir de iCloud", valor: "abrir", prim: true },
       ...(E.db ? [{ texto: "Cerrar", valor: "cerrar" }] : []),
       { texto: "Volver", valor: null }]);

@@ -1,4 +1,4 @@
-/* JD - Gestor Hogar para iPad/iPhone — facturas, nóminas, renta y estadísticas.
+/* Gestor Hogar para iPad/iPhone — facturas, nóminas, renta y estadísticas.
  * Las mismas tablas, campos y cálculos que motor.py y estadisticas.py del programa del PC. */
 (function (raiz) {
   "use strict";

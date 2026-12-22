@@ -1,4 +1,4 @@
-/* JD - Gestor Hogar para iPad/iPhone — cálculos de la contabilidad.
+/* Gestor Hogar para iPad/iPhone — cálculos de la contabilidad.
  * Es la misma lógica que motor_conta.py y formulas.py del programa del PC (fórmulas con nombres, filas de
  * cuenta, resumen del año), para que el iPad calcule exactamente lo mismo.
  * No toca la pantalla: trabaja con las tablas leídas de la base de datos (listas de objetos) y avisa de cada
@@ -20,9 +20,9 @@
     ["AHORRO (5%) Vacaciones", "tras_ahorro", "=[total:Ahorro] / [total:Ingresos]", "pct", "media", "ahorro_pct"],
     ["TOTAL (Ingresos-gastos)", "tras_ahorro",
       "=[SALDO INICIAL] + [Ingresos TOTALES] - [Gastos TOTALES] - [total:Ahorro]", "eur", "ultimo", "total"],
-    ["FALTA CARGAR", "tras_ahorro", "=[total:Falta por cargar]", "eur", "suma", "falta_cargar"],
-    ["FALTA INGRESAR", "tras_ahorro", "=[total:Falta por ingresar]", "eur", "suma", "falta_ingresar"],
-    ["Cuenta ok plus", "tras_ahorro", "=[TOTAL (Ingresos-gastos)] + [FALTA CARGAR] - [FALTA INGRESAR]", "eur",
+    ["FALTA CARGAR", "tras_ahorro", "=[total:Gastos por cargar]", "eur", "suma", "falta_cargar"],
+    ["FALTA INGRESAR", "tras_ahorro", "=[Cuenta ok plus] + [total:Falta por ingresar]", "eur", "ultimo", "falta_ingresar"],
+    ["Cuenta ok plus", "tras_ahorro", "=[SALDO INICIAL] + [total:Ingresos cargados] - [total:Gastos cargados] - [total:Ahorro]", "eur",
       "ultimo", "cuenta"],
     ["Cuenta plan ahorro facil", "tras_ahorro", "=[Cuenta plan ahorro facil|-1] + [total:Ahorro]", "eur", "ultimo",
       "plan_ahorro"],
@@ -257,9 +257,14 @@
   const TIPOS_TXT = { ingresos: "ingreso", ingreso: "ingreso", gastos: "gasto", gasto: "gasto", ahorro: "ahorro",
     ahorros: "ahorro", "falta por cargar": "falta_cargar", "falta cargar": "falta_cargar",
     "pendiente de cargar": "falta_cargar", "falta por ingresar": "falta_ingresar",
-    "falta ingresar": "falta_ingresar", "pendiente de ingresar": "falta_ingresar" };
+    "falta ingresar": "falta_ingresar", "pendiente de ingresar": "falta_ingresar",
+    "gastos por cargar": "falta_gasto", "gasto por cargar": "falta_gasto", "ahorro por cargar": "falta_ahorro",
+    "ahorros por cargar": "falta_ahorro", "ingresos cargados": "ingreso_cargado", "ingreso cargado": "ingreso_cargado",
+    "gastos cargados": "gasto_cargado", "gasto cargado": "gasto_cargado", "ahorro cargado": "ahorro_cargado",
+    "ahorros cargados": "ahorro_cargado" };
   const NOMBRE_TOTAL = { ingreso: "Ingresos", gasto: "Gastos", ahorro: "Ahorro", falta_cargar: "Falta por cargar",
-    falta_ingresar: "Falta por ingresar" };
+    falta_ingresar: "Falta por ingresar", falta_gasto: "Gastos por cargar", falta_ahorro: "Ahorro por cargar",
+    ingreso_cargado: "Ingresos cargados", gasto_cargado: "Gastos cargados", ahorro_cargado: "Ahorro cargado" };
   const REF = /\[([^\[\]]+)\]/g;
 
   function esFormula(texto) {
@@ -620,6 +625,7 @@
       const porConcepto = new Map(), porCat = new Map();
       const tipo = { ingreso: z(), ahorro: z(), gasto: z() }, previsto = { ingreso: z(), ahorro: z(), gasto: z() };
       const real = { ingreso: z(), ahorro: z(), gasto: z() };
+      const previstoCat = new Map();  // lo que falta por cargar de cada categoría
       const conDatos = new Array(12).fill(false), pendientes = Array.from({ length: 12 }, () => []);
       for (const f of celdas.values()) {
         const cid = f.concepto_id, i = f.mes - 1;
@@ -627,7 +633,11 @@
         const v = f.importe, t = tipoDe.get(cid);
         if (f.estado === "previsto") {
           pendientes[i].push(cid);
-          if (v !== null && v !== undefined) previsto[t][i] += v;
+          if (v !== null && v !== undefined) {
+            previsto[t][i] += v;
+            if (!previstoCat.has(catDe.get(cid))) previstoCat.set(catDe.get(cid), z());
+            previstoCat.get(catDe.get(cid))[i] += v;
+          }
           if (!conPrevisto) continue;
         } else if (v !== null && v !== undefined) real[t][i] += v;
         conDatos[i] = true;
@@ -666,7 +676,7 @@
       }
       const total = {};
       for (const [k] of TIPOS) total[k] = tipo[k].reduce((x, y) => x + y, 0);
-      return { anio, conceptos, categorias: cats, celdas, cuenta, porConcepto, porCategoria: porCat, tipo, previsto,
+      return { anio, conceptos, categorias: cats, celdas, cuenta, porConcepto, porCategoria: porCat, tipo, previsto, previstoCat,
         real, pendientes, resultado, mesesConDatos: conDatos, total, hayPrevisto: pendientes.some((p) => p.length) };
     }
 
@@ -763,10 +773,16 @@
         return filas.reduce((s, c) => s + this.celda(c, a, m), 0);
       }
       const tipo = ident.slice(2);
-      if (tipo === "falta_cargar" || tipo === "falta_ingresar") {
-        const tipos = tipo === "falta_cargar" ? ["gasto", "ahorro"] : ["ingreso"];
+      const FALTA = { falta_cargar: ["gasto", "ahorro"], falta_ingresar: ["ingreso"], falta_gasto: ["gasto"], falta_ahorro: ["ahorro"] };
+      if (FALTA[tipo]) {
+        const tipos = FALTA[tipo];
         return enMes.filter((c) => tipos.includes(this.tipoDe.get(c)) &&
           this.celdas.get(k3(c, a, m)).estado === "previsto").reduce((s, c) => s + this.celda(c, a, m), 0);
+      }
+      if (tipo.endsWith("_cargado")) {  // solo lo marcado como cargado
+        const t = tipo.slice(0, -"_cargado".length);
+        return enMes.filter((c) => this.tipoDe.get(c) === t &&
+          this.celdas.get(k3(c, a, m)).estado !== "previsto").reduce((s, c) => s + this.celda(c, a, m), 0);
       }
       return enMes.filter((c) => this.tipoDe.get(c) === tipo).reduce((s, c) => s + this.celda(c, a, m), 0);
     }
@@ -873,9 +889,32 @@
     return true;
   }
 
+  /** FALTA CARGAR = solo los gastos por cargar; la Cuenta ok plus suma aparte el ahorro por cargar (como el PC).
+   *  Solo si siguen con la fórmula de siempre antigua. */
+  function actualizarFilasCuenta(db) {
+    try {
+      const nombres = new Nombres(new Datos(tablas(db)));
+      const nuevas = Object.fromEntries(FILAS_CUENTA.map((f) => [f[5], f[2]]));
+      const antiguas = { falta_cargar: ["=[total:Falta por cargar]"],
+        falta_ingresar: ["=[total:Falta por ingresar]", "=[total:Falta por ingresar] + [Cuenta ok plus]",
+          "=[SALDO INICIAL] + [total:Falta por ingresar]"],
+        cuenta: ["=[TOTAL (Ingresos-gastos)] + [FALTA CARGAR] - [FALTA INGRESAR]",
+          "=[TOTAL (Ingresos-gastos)] + [FALTA CARGAR] + [total:Ahorro por cargar] - [FALTA INGRESAR]",
+          "=[TOTAL (Ingresos-gastos)] + [FALTA CARGAR] + [total:Ahorro por cargar] - [total:Falta por ingresar]",
+          "=[SALDO INICIAL] + [total:Ingresos cargados] - [total:Gastos cargados] + [total:Ahorro]"] };
+      for (const [rol, viejas] of Object.entries(antiguas)) {
+        const f = filas(db, "SELECT id, formula_def, resumen FROM conceptos WHERE rol=?", [rol])[0];
+        if (f && viejas.some((v) => f.formula_def === aInterno(v, nombres))) {
+          db.run("UPDATE conceptos SET formula_def=? WHERE id=?", [aInterno(nuevas[rol], nombres), f.id]);
+          if (rol === "falta_ingresar" && f.resumen === "suma") db.run("UPDATE conceptos SET resumen='ultimo' WHERE id=?", [f.id]);
+        }
+      }
+    } catch (e) { /* una fila renombrada: se deja como está */ }
+  }
+
   const api = { MESES, MESES_CORTOS, TIPOS, TIPO_CUENTA, TIPOS_TODOS, FILAS_CUENTA, quitarAcentos, redondear, euros,
     importeTxt, numTxt, pctTxt, calcularTexto, esFormula, Nombres, aInterno, aVisible, calcularFormula, Datos,
-    Calculadora, prepararBase, tablas, filas, crearFilasCuenta };
+    Calculadora, prepararBase, tablas, filas, crearFilasCuenta, actualizarFilasCuenta };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Conta = api;
 })(typeof window !== "undefined" ? window : globalThis);
